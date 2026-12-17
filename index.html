@@ -73,8 +73,20 @@ textarea.inp{min-height:90px;resize:vertical}
 .err{background:var(--bad-bg);color:var(--bad);border-radius:10px;padding:10px 12px;font-weight:500;font-size:15px}
 .note{color:var(--muted);font-size:14px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media (max-width:520px){.grid2{grid-template-columns:1fr}}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.row > input.inp[type=date]{flex:1 1 150px;min-width:0}
+.gu{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:12px}
+.gu{align-items:start}
+.gu-hint{margin:0;font-size:12.5px;line-height:1.35}
+.gu-hint b{font-weight:600;color:var(--ink)}
+.recform{display:grid;gap:12px;padding:14px 16px 16px}
+.rec{display:grid;gap:10px;padding:14px 16px 16px}
+.rec-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.rec-h h3{font-size:18px;line-height:1.25}
+.rec-h .meta{margin-top:2px}
+.rec-kv{grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px 16px}
+.rec-kv a{color:var(--green-2)}
+@media (max-width:520px){.grid2{grid-template-columns:minmax(0,1fr)}}
 
 /* ── checkbox tiles ── */
 .ticks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
@@ -110,6 +122,7 @@ textarea.inp{min-height:90px;resize:vertical}
 .t-SECY{background:#fbefd3;color:#8a5b00}
 .t-CO{background:var(--regt-red);color:#fff}
 .t-HAV{background:#e7ecf3;color:#34507a}
+.t-ADJT{background:#ece7f3;color:#4a3a78}
 
 /* ── loading ── */
 .splash{position:fixed;inset:0;display:grid;place-items:center;background:var(--field);z-index:5}
@@ -199,6 +212,7 @@ textarea.inp{min-height:90px;resize:vertical}
   .tabbar button svg{width:22px;height:22px}
   .tabbar .tl{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 1px}
   .tabbar button.on{color:var(--green);background:#e9f3ec}
+  .tabbar [data-badge]{position:absolute;top:0;left:calc(50% + 3px)}   /* out of the flow whether or not it shows a count, so labels line up */
   .tabbar .badge{position:absolute;top:0;left:calc(50% + 3px);min-width:17px;height:17px;padding:0 4px;font-size:10.5px}
   .app.many .tabbar button{font-size:clamp(9.5px,2.75vw,12px)}
   .app.many .tabbar button svg{width:20px;height:20px}
@@ -316,10 +330,12 @@ main>*{min-width:0}
 .fs+.fs{border-top:1px solid var(--line)}
 .fs h3{font:700 13px/1 var(--f-cond);letter-spacing:.16em;text-transform:uppercase;color:var(--green-2);display:flex;align-items:center;gap:10px}
 .fs h3 .n{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--field);color:var(--brass-2);font-size:12px;letter-spacing:0}
-.when{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media (max-width:620px){.when{grid-template-columns:1fr}}
+.when{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media (max-width:620px){.when{grid-template-columns:minmax(0,1fr)}}
+.gu > .field,.grid2 > .field{min-width:0}
 .when .field .row{flex-wrap:nowrap}
 .when .field .inp{flex:1;min-width:0}
+@media (max-width:340px){.when .seg button{padding:0 12px}.when .field .row,.modal .field .row{flex-wrap:wrap}.gu{grid-template-columns:minmax(0,1fr)}}
 .stay{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#eef7f0;color:var(--green);font-weight:600;font-size:15px}
 .stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
 .stepper button{width:48px;height:48px;border:0;background:var(--soft);font-size:22px;font-weight:600;color:var(--green);cursor:pointer}
@@ -488,13 +504,15 @@ var VIEWS = [
   { id: 'approvals', label: 'Approvals', tab: 'Approve', icon: 'check', role: 'PMC' },
   { id: 'arrivals', label: 'Arrivals', icon: 'phone', roles: ['PMC', 'SECY', 'HAV'] },
   { id: 'manage', label: 'Bookings', icon: 'book', roles: ['SECY', 'PMC'] },
-  { id: 'officers', label: 'Officers', icon: 'users', roles: ['SECY', 'CO', 'PMC'] }
+  { id: 'officers', label: 'Officers', icon: 'users', roles: ['SECY', 'CO', 'PMC'] },
+  { id: 'records', label: 'Guest records', short: 'Records', icon: 'search', roles: ['SECY', 'ADJT'] }
 ];
 /* phone tab bar: when there are more than five tabs, these come first and the rest go under More */
-var PRI = { board: 1, approvals: 2, arrivals: 3, request: 4, manage: 5, mine: 6, officers: 8 };
+var PRI = { board: 1, approvals: 2, arrivals: 3, request: 4, manage: 5, mine: 6, records: 7, officers: 8 };
 var ICONS = {
   phone: '<path d="M6.6 3.5h2.6l1.4 4.2-2 1.4a12 12 0 006.3 6.3l1.4-2 4.2 1.4v2.6a2 2 0 01-2.2 2A16.6 16.6 0 014.6 5.7a2 2 0 012-2.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
   more: '<circle cx="5" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="19" cy="12" r="1.9" fill="currentColor"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M15.2 15.2l5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
   bell: '<path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 2H4.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 20.5a2.2 2.2 0 004 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   chat: '<path d="M12 3.5a8.5 8.5 0 00-7.4 12.7L3.5 20.5l4.4-1.1A8.5 8.5 0 1012 3.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 10.5h7M8.5 13.5h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   copy: '<rect x="8" y="8" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 15V6a1 1 0 011-1h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
@@ -509,7 +527,7 @@ var ICONS = {
   tick: '<path d="M3 8.5l3 3 7-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
 };
 function icon(n, vb) { return '<svg viewBox="' + (vb || '0 0 24 24') + '" aria-hidden="true">' + ICONS[n] + '</svg>'; }
-function blankForm() { return { dateIn: '', slotIn: 'AN', dateOut: '', slotOut: 'FN', guest: '', guests: 1, rooms: 1, mobile: '', purpose: '', pref: [] }; }
+function blankForm() { return { dateIn: '', slotIn: 'AN', dateOut: '', slotOut: 'FN', guest: '', unit: '', guests: 1, rooms: 1, mobile: '', purpose: '', pref: [] }; }
 
 /* ───────── utils ───────── */
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
@@ -697,12 +715,64 @@ function renderApp() {
     var t = v.id === 'request' && directBook() ? 'Book' : (v.tab || v.short || v.label);
     bar += '<button data-act="go" data-v="' + v.id + '" class="' + (S.view === v.id ? 'on' : '') + '" aria-label="' + esc(v.label) + '">' + icon(v.icon) + '<span class="tl">' + t + '</span>' + bdg(v.id) + '</button>';
   });
-  var main = { board: viewBoard, request: viewRequest, mine: viewMine, approvals: viewApprovals, arrivals: viewArrivals, manage: viewManage, officers: viewOfficers }[S.view]();
+  var main = { board: viewBoard, request: viewRequest, mine: viewMine, approvals: viewApprovals, arrivals: viewArrivals, manage: viewManage, officers: viewOfficers, records: viewRecords }[S.view]();
   return '<div class="app' + (many ? ' many' : '') + (vis.length >= 8 ? ' many8' : '') + '"><header class="top"><div class="top-in"><div class="crest-sm" role="img" aria-label="Crest"></div>' +
     '<div class="ttl"><b>PIFFER MESS</b><span>Guest Rooms</span></div><nav class="tabs-desk">' + nav + '</nav>' +
     bellBtn() + '<button class="me" data-act="menu" aria-label="Account"><span class="av">' + esc(initials(me.name)) + '</span><span class="nm"><b>' + esc(me.name) + '</b>' + (me.roleLabel ? '<small>' + esc(me.roleLabel) + '</small>' : '') + '</span></button>' +
     '</div><div class="stripe"></div></header><main id="main">' + main + '</main><nav class="tabbar">' + bar + '</nav></div>';
 }
+/* ── Guest records (Mess Secy and Adjt): everyone who has stayed or is booked to stay ── */
+function viewRecords() {
+  var q = S.recQ || (S.recQ = { name: '', unit: '' }), r = S.rec;
+  var form = '<section class="card recform"><div class="gu">' +
+    '<div class="field"><label for="rq-name">Name of guest</label><input class="inp" id="rq-name" data-rq="name" maxlength="60" autocomplete="off" enterkeyhint="search" placeholder="e.g. Thapa" value="' + esc(q.name) + '"></div>' +
+    '<div class="field"><label for="rq-unit">Unit</label><input class="inp" id="rq-unit" data-rq="unit" maxlength="60" autocomplete="off" enterkeyhint="search" placeholder="e.g. 3/5 GR" value="' + esc(q.unit) + '"></div></div>' +
+    '<div class="row"><button class="btn" data-act="recSearch">' + icon('search') + 'Search</button>' +
+    (r || q.name || q.unit ? '<button class="btn ghost" data-act="recClear">Clear</button>' : '') + '</div>' +
+    '<p class="note" style="margin:0">Type part of a name, a unit, or both. Short forms work too: “3/5 GR”, “3/5 Gorkha Rifles” and “garh” for Garhwal Rifles.</p></section>';
+  var res = '';
+  if (r && r.loading) res = '<section class="card empty">Searching…</section>';
+  else if (r) {
+    var what = [r.q.name ? '“' + esc(r.q.name) + '”' : '', r.q.unit ? 'unit “' + esc(r.q.unit) + '”' : ''].filter(Boolean).join(' and ');
+    res = '<section class="sec-h"><div><h2 style="font-size:19px">' + (r.total ? r.total + (r.total === 1 ? ' stay' : ' stays') + ' found' : 'No stays found') + '</h2>' +
+      '<div class="note">for ' + what + (r.total > r.results.length ? ' · showing the latest ' + r.results.length : '') + '</div></div></section>' +
+      (r.total ? (function () {
+        var ex = r.results.filter(function (x) { return !x.close; }), cl = r.results.filter(function (x) { return x.close; });
+        return (ex.length ? '<section class="list">' + ex.map(recCard).join('') + '</section>' : '') +
+          (cl.length ? '<section class="sec-h"><div><h2 style="font-size:17px">Similar matches · ' + cl.length + '</h2>' +
+            '<div class="note">Name or unit written a little differently (short form or spelling). Check before relying on them.</div></div></section>' +
+            '<section class="list">' + cl.map(recCard).join('') + '</section>' : '');
+      })() :
+        '<section class="card empty">Try part of the name only (e.g. the surname), or only the unit. Stays booked before the Unit box was added can only be found by name.</section>');
+  }
+  return '<section class="sec-h"><div><div class="kicker">' + esc(S.data.me.roleLabel) + '</div><h2>Guest records</h2></div><span class="note">Everyone who has stayed with us or is booked to</span></section>' + form + res;
+}
+function recCard(x) {
+  var pill = x.status === 'Stayed' ? '<span class="pill p-left">Stayed</span>' : x.status === 'Staying now' ? '<span class="pill p-occupied">Staying now</span>' : '<span class="pill p-arriving">Upcoming</span>';
+  var kv = function (k, v, full) { return '<div' + (full ? ' style="grid-column:1/-1"' : '') + '><span>' + k + '</span><b>' + v + '</b></div>'; };
+  return '<div class="card rec"><div class="rec-h"><div><h3>' + esc(x.guest) + '</h3>' + (x.unit ? '<div class="meta">' + esc(x.unit) + '</div>' : '') + '</div>' + pill + '</div>' +
+    '<div class="kv num rec-kv">' +
+      kv('Check-in', esc(fmt(x.dateIn, true)) + ' · ' + x.slotIn) + kv('Check-out', esc(fmt(x.dateOut, true)) + ' · ' + x.slotOut) +
+      (x.arrivedOn ? kv('Arrived', esc(stampDay(x.arrivedOn))) : '') + (x.departedOn ? kv('Departed', esc(stampDay(x.departedOn))) : '') +
+      kv(x.rooms.length > 1 ? 'Rooms' : 'Room', esc(x.rooms.join(', '))) + kv('No of guests', x.guests) +
+      kv('Mobile', x.mobile ? '<a href="tel:' + esc(x.mobile) + '">' + esc(x.mobile) + '</a>' : '—') + kv('Purpose', esc(x.purpose)) +
+      kv('Booked by', esc(x.by)) + kv('Approved by', esc(x.approvedBy || '—')) +
+    '</div></div>';
+}
+function recSearch() {
+  var q = S.recQ || { name: '', unit: '' };
+  ['name', 'unit'].forEach(function (k) { var el = document.getElementById('rq-' + k); if (el) q[k] = el.value; });
+  q = { name: q.name.trim(), unit: q.unit.trim() };
+  S.recQ = { name: q.name, unit: q.unit };
+  if (!q.name && !q.unit) { toast('Type a name or a unit to search.', true); return; }
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  S.rec = { loading: true, q: q }; render();
+  call('apiSearchGuests', S.token, q).then(function (d) { S.rec = { results: d.results, total: d.total, q: q }; render(); })
+    .catch(function (e) { S.rec = null; render(); handleErr(e); });
+}
+document.addEventListener('keydown', function (ev) {
+  if (ev.key === 'Enter' && ev.target && ev.target.dataset && ev.target.dataset.rq) { ev.preventDefault(); recSearch(); }
+});
 /* ── Notifications: the bell, the count on the app icon, and phone notifications (installed app only) ── */
 function notes() { return (S.data && S.data.notes) || { unread: 0, items: [] }; }
 function bellBtn() {
@@ -858,9 +928,10 @@ function blockItem(b) {
     (canBlock() ? '<div class="acts"><button class="btn danger ghost sm" data-act="unblock" data-id="' + esc(b.id) + '">Remove block</button></div>' : '') + '</div>' +
     '<div class="side"><span class="pill p-oos">Blocked</span></div></div>';
 }
+function unitTxt(b) { return b.unit ? ', ' + esc(b.unit) : ''; }
 function bookingItem(b) {
   return '<div class="card item click" data-act="booking" data-id="' + esc(b.id) + '" role="button" tabindex="0"><span class="rno">' + b.room + '</span>' +
-    '<div><h3>' + esc(roomOf(b.room).name) + ' · ' + esc(b.guest) + '</h3><div class="meta">' + b.guests + (b.guests === 1 ? ' guest' : ' guests') + ' · booked by ' + esc(b.by) + (groupSize(b) > 1 ? ' · one of ' + groupSize(b) + ' rooms' : '') + '</div>' +
+    '<div><h3>' + esc(roomOf(b.room).name) + ' · ' + esc(b.guest) + '</h3><div class="meta">' + (b.unit ? esc(b.unit) + ' · ' : '') + b.guests + (b.guests === 1 ? ' guest' : ' guests') + ' · booked by ' + esc(b.by) + (groupSize(b) > 1 ? ' · one of ' + groupSize(b) + ' rooms' : '') + '</div>' +
     '<div class="dates num"><span>' + esc(fmt(b.dateIn)) + ' ' + b.slotIn + '</span><span class="arr">→</span><span>' + esc(fmt(b.dateOut)) + ' ' + b.slotOut + '</span></div></div>' +
     '<div class="side"><span class="tag t-' + esc(b.purpose) + '">' + esc(b.purpose) + '</span>' + stayPill(b) + '</div></div>';
 }
@@ -965,7 +1036,7 @@ function clashList(list) {
         (canBlock() ? '<div class="row" style="margin-top:8px"><button type="button" class="btn danger ghost sm" data-act="unblock" data-id="' + esc(b.id) + '">Remove block</button></div>' : '') :
       '<div class="kv" style="margin-top:6px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px 14px">' +
         '<div><span>Booked by</span><b>' + esc(b.by) + '</b></div>' +
-        '<div><span>Guest</span><b>' + esc(b.guest) + ' (' + b.guests + ')</b></div>' +
+        '<div><span>Guest</span><b>' + esc(b.guest) + unitTxt(b) + ' (' + b.guests + ')</b></div>' +
         '<div style="grid-column:1/-1"><span>Dates</span><b class="num">' + esc(fmt(b.dateIn)) + ' ' + b.slotIn + ' → ' + esc(fmt(b.dateOut)) + ' ' + b.slotOut + '</b></div></div>' +
         (canManage() ? '<div class="row" style="margin-top:8px"><button type="button" class="btn ghost sm" data-act="openBk" data-id="' + esc(b.id) + '">Amend booking</button><button type="button" class="btn danger ghost sm" data-act="cancelBooking" data-id="' + esc(b.id) + '">Cancel booking</button></div>' : '');
     return '<div class="card" style="padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;box-shadow:none"><span class="rno">' + b.room + '</span><div>' +
@@ -1357,7 +1428,7 @@ function coClashCard(b) {
   });
   return '<div class="card" style="padding:14px 16px;display:grid;gap:12px;box-shadow:none">' +
     '<div class="kv" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px 16px">' +
-      '<div><span>Booked by</span><b>' + esc(b.by) + '</b></div><div><span>Guest</span><b>' + esc(b.guest) + ' (' + b.guests + ')</b></div>' +
+      '<div><span>Booked by</span><b>' + esc(b.by) + '</b></div><div><span>Guest</span><b>' + esc(b.guest) + unitTxt(b) + ' (' + b.guests + ')</b></div>' +
       '<div style="grid-column:1/-1"><span>Dates</span><b class="num">' + esc(fmt(b.dateIn)) + ' ' + b.slotIn + ' → ' + esc(fmt(b.dateOut)) + ' ' + b.slotOut + '</b></div></div>' +
     '<div class="row"><button type="button" class="btn ghost sm" data-act="openBk" data-id="' + esc(b.id) + '">Amend booking</button>' +
       '<button type="button" class="btn danger ghost sm" data-act="cancelBooking" data-id="' + esc(b.id) + '">Cancel booking</button></div>' +
@@ -1401,7 +1472,8 @@ function viewRequest() {
       '<div class="field"><label for="f-dateOut">Date out</label><div class="row"><input class="inp num" type="date" id="f-dateOut" data-f="dateOut" min="' + esc(f.dateIn || t) + '" value="' + esc(f.dateOut) + '">' + segOut + '</div></div>' +
     '</div>' + stay + '<p class="note" style="margin:0">FN: forenoon · AN: afternoon</p></div>' +
     '<div class="fs"><h3><span class="n">2</span>Guest</h3>' +
-      '<div class="field"><label for="f-guest">Name of guest</label><input class="inp" id="f-guest" data-f="guest" maxlength="60" autocomplete="off" value="' + esc(f.guest) + '"></div>' +
+      '<div class="gu"><div class="field"><label for="f-guest">Name of guest</label><input class="inp" id="f-guest" data-f="guest" maxlength="60" autocomplete="off" value="' + esc(f.guest) + '"></div>' +
+      '<div class="field"><label for="f-unit">Unit</label><input class="inp" id="f-unit" data-f="unit" maxlength="60" autocomplete="off" placeholder="Full name" aria-describedby="f-unit-hint" value="' + esc(f.unit || '') + '"><p class="note gu-hint" id="f-unit-hint">Kindly avoid using short forms for unit names.</p></div></div>' +
       '<div class="grid2"><div class="field"><label for="f-guests">Total no of guests</label><div class="stepper"><button type="button" data-act="guests" data-v="-1" aria-label="Fewer">−</button><input id="f-guests" class="num" data-f="guests" inputmode="numeric" value="' + f.guests + '"><button type="button" data-act="guests" data-v="1" aria-label="More">+</button></div></div>' +
       '<div class="field"><label for="f-rooms">No of rooms required</label><div class="stepper"><button type="button" data-act="roomsN" data-v="-1" aria-label="Fewer rooms">−</button><input id="f-rooms" class="num" data-f="rooms" inputmode="numeric" value="' + f.rooms + '"><button type="button" data-act="roomsN" data-v="1" aria-label="More rooms">+</button></div></div></div>' +
       '<div class="grid2"><div class="field"><label for="f-mobile">Mob No</label><input class="inp num" id="f-mobile" data-f="mobile" type="tel" inputmode="numeric" maxlength="14" placeholder="10-digit number" value="' + esc(f.mobile) + '"></div></div></div>' +
@@ -1517,7 +1589,7 @@ function arrivalCard(g, hav) {
       '<span class="box">' + icon('tick', '0 0 16 16') + '</span><span><b>Spoken to guest</b></span></label></div>' +
       (b.spoken ? planBlock(b) : '<p class="note" style="margin:8px 2px 0">Tick after speaking to the guest, then enter the arrival and departure timings.</p>') + chgBox(b) + '</div>' : '';
   var ctl = full ? '' : expLines(b) + chgBox(b, !hav && S.planNew[b.id]) + old;
-  return '<div class="card item"><span class="rno">' + g.rooms[0] + '</span><div><h3>' + esc(b.guest) + ' <span class="note">· ' + b.guests + (b.guests === 1 ? ' guest' : ' guests') + '</span></h3>' +
+  return '<div class="card item"><span class="rno">' + g.rooms[0] + '</span><div><h3>' + esc(b.guest) + ' <span class="note">· ' + (b.unit ? esc(b.unit) + ' · ' : '') + b.guests + (b.guests === 1 ? ' guest' : ' guests') + '</span></h3>' +
     '<div class="meta">' + rooms + ' · booked by ' + esc(b.by) + '</div>' +
     '<div class="dates num"><span>' + esc(fmt(b.dateIn)) + ' ' + b.slotIn + '</span><span class="arr">→</span><span>' + esc(fmt(b.dateOut)) + ' ' + b.slotOut + '</span></div>' +
     '<div style="margin-top:8px">' + phone + '</div>' + (hav ? '<div class="arr-wa">' + waButton(b, true, true) + '</div>' : '') + status + ctl + '</div>' +
@@ -1559,7 +1631,7 @@ function viewApprovals() {
       (need > 1 && cur.length && cur.length < need ? '<p class="note" style="margin:0">Allotting ' + cur.length + ' of ' + need + ' rooms requested. The officer will be told.</p>' : '') +
       '<div class="row"><button class="btn" data-act="approve" data-id="' + esc(p.id) + '"' + (cur.length ? '' : ' disabled') + '>' + (cur.length ? 'Approve · allot ' + esc(picked) : 'No room vacant') + '</button>' +
       '<button class="btn danger ghost" data-act="rejectStart" data-id="' + esc(p.id) + '">Reject</button></div>';
-    return '<div class="card appr"><div class="top-l"><div><h3 style="font-size:19px">' + esc(p.guest) + ' <span class="note">· ' + p.guests + (p.guests === 1 ? ' guest' : ' guests') + (need > 1 ? ' · ' + need + ' rooms' : '') + '</span></h3>' +
+    return '<div class="card appr"><div class="top-l"><div><h3 style="font-size:19px">' + esc(p.guest) + ' <span class="note">· ' + (p.unit ? esc(p.unit) + ' · ' : '') + p.guests + (p.guests === 1 ? ' guest' : ' guests') + (need > 1 ? ' · ' + need + ' rooms' : '') + '</span></h3>' +
       '<div class="meta note">Requested by <b style="color:var(--ink)">' + esc(p.by) + '</b> · ' + esc(fmtShort(p.createdOn.slice(0, 10))) + ' ' + esc(p.createdOn.slice(11)) + '</div></div>' +
       '<span class="tag t-' + esc(p.purpose) + '" style="align-self:start">' + esc(p.purpose) + '</span></div>' +
       '<div class="kv num"><div><span>Date in</span><b>' + esc(fmt(p.dateIn)) + ' · ' + p.slotIn + '</b></div><div><span>Date out</span><b>' + esc(fmt(p.dateOut)) + ' · ' + p.slotOut + '</b></div>' +
@@ -1609,7 +1681,8 @@ function bkModal() {
   function purpose(v) { var on = f.purpose === v; return '<label class="tick' + (on ? ' on' : '') + '"><input type="checkbox" data-bkpurpose="' + v + '"' + (on ? ' checked' : '') + '><span class="box">' + icon('tick', '0 0 16 16') + '</span><span><b>' + v + '</b></span></label>'; }
   openModal({ title: f.id ? 'Edit approved booking' : 'Add existing booking', wide: true,
     body: '<div class="field"><label for="bk-off">Booked by (officer)</label><select class="inp" id="bk-off" data-bk="officerId">' + offs + '</select></div>' +
-      '<div class="field"><label for="bk-guest">Name of guest</label><input class="inp" id="bk-guest" data-bk="guest" maxlength="60" value="' + esc(f.guest) + '"></div>' +
+      '<div class="gu"><div class="field"><label for="bk-guest">Name of guest</label><input class="inp" id="bk-guest" data-bk="guest" maxlength="60" value="' + esc(f.guest) + '"></div>' +
+      '<div class="field"><label for="bk-unit">Unit</label><input class="inp" id="bk-unit" data-bk="unit" maxlength="60" placeholder="Full name" aria-describedby="bk-unit-hint" value="' + esc(f.unit || '') + '"><p class="note gu-hint" id="bk-unit-hint">Kindly avoid using short forms for unit names.</p></div></div>' +
       '<div class="grid2"><div class="field"><label for="bk-guests">Total no of guests</label><input class="inp num" id="bk-guests" data-bk="guests" inputmode="numeric" value="' + esc(f.guests) + '"></div>' +
       '<div class="field"><label for="bk-mobile">Mob No (optional)</label><input class="inp num" id="bk-mobile" data-bk="mobile" type="tel" inputmode="numeric" maxlength="14" value="' + esc(f.mobile) + '"></div></div>' +
       '<div class="field"><span class="lbl">Purpose of visit</span><div class="ticks" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + purpose('Official') + purpose('Private') + '</div></div>' +
@@ -1623,7 +1696,7 @@ function bkModal() {
 
 /* Officers (Mess Secy) */
 function roleSelect(id, v) {
-  return '<select class="inp" id="' + id + '">' + [['OFFR', 'Member'], ['HAV', 'Mess Hav'], ['SECY', 'Mess Secy'], ['PMC', 'PMC'], ['CO', 'CO']].map(function (o) {
+  return '<select class="inp" id="' + id + '">' + [['OFFR', 'Member'], ['HAV', 'Mess Hav'], ['SECY', 'Mess Secy'], ['ADJT', 'Adjt'], ['PMC', 'PMC'], ['CO', 'CO']].map(function (o) {
     return '<option value="' + o[0] + '"' + (v === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
   }).join('') + '</select>';
 }
@@ -1635,7 +1708,7 @@ function viewOfficers() {
   var br = S.bulkResult ? '<div class="note"><b>' + S.bulkResult.added.length + ' added.</b>' + (S.bulkResult.skipped.length ? ' Skipped: ' + S.bulkResult.skipped.map(esc).join('; ') : '') + '</div>' : '';
   var rows = offs.map(function (o) {
     return '<tr><td><div class="nm">' + esc(o.name) + '</div><div class="sub num">' + esc(o.mobile) + (o.email ? ' · ' + esc(o.email) : '') + '</div></td>' +
-      '<td>' + (o.role !== 'OFFR' ? '<span class="tag t-' + o.role + '">' + ({ PMC: 'PMC', SECY: 'Mess Secy', CO: 'CO', HAV: 'Mess Hav' })[o.role] + '</span> ' : '') +
+      '<td>' + (o.role !== 'OFFR' ? '<span class="tag t-' + o.role + '">' + ({ PMC: 'PMC', SECY: 'Mess Secy', CO: 'CO', ADJT: 'Adjt', HAV: 'Mess Hav' })[o.role] + '</span> ' : '') +
       '<span class="pill ' + (o.registered ? 'p-APPROVED' : 'p-CANCELLED') + '">' + (o.registered ? 'Registered' : 'Not registered') + '</span>' +
       (['PMC', 'SECY', 'CO'].indexOf(o.role) >= 0 && o.registered ? '<div class="sub" style="margin-top:4px">' + (o.ownPin ? 'Own PIN set' : 'Sets own PIN at next sign-in') + '</div>' : '') + '</td>' +
       '<td class="c-acts"><div class="row"><button class="btn ghost sm" data-act="editOff" data-id="' + esc(o.id) + '">Edit</button>' +
@@ -1689,6 +1762,7 @@ function bookingModal(id) {
   var isSecy = canManage(), live = b.dateOut >= d.today;
   openModal({ title: roomLabel(b.room),
     body: '<div class="kv num"><div><span>Guest</span><b>' + esc(b.guest) + '</b></div><div><span>No of guests</span><b>' + b.guests + '</b></div>' +
+      (b.unit ? '<div style="grid-column:1/-1"><span>Unit</span><b>' + esc(b.unit) + '</b></div>' : '') +
       '<div><span>Booked by</span><b>' + esc(b.by) + '</b></div><div><span>Purpose</span><b><span class="tag t-' + esc(b.purpose) + '">' + esc(b.purpose) + '</span></b></div>' +
       (b.arrivedOn ? '<div><span>Arrived</span><b>' + esc(stampDay(b.arrivedOn)) + '</b></div>' : '<div><span>Date in</span><b>' + esc(fmt(b.dateIn, true)) + ' · ' + b.slotIn + '</b></div>') +
       (b.departedOn ? '<div><span>Departed</span><b>' + esc(stampDay(b.departedOn)) + '</b></div>' : '<div><span>Date out</span><b>' + esc(fmt(b.dateOut, true)) + ' · ' + b.slotOut + '</b></div>') +
@@ -1861,6 +1935,8 @@ var A = {
     stop.then(function () { return call('apiLogout', t); }).catch(function () {});
   },
   notes: function () { notesModal(); },
+  recSearch: function () { recSearch(); },
+  recClear: function () { S.recQ = { name: '', unit: '' }; S.rec = null; render(); var n = document.getElementById('rq-name'); if (n) n.focus(); },
   noteGo: function (el) { closeModal(); var v = el.dataset.v; if (canSee(v)) { S.view = v; render(); window.scrollTo(0, 0); } },
   pushOn: function (el) {
     if (pushState() === 'ios-home') return toast('On iPhone, add the app to your Home Screen first, then open it from there.', true);
@@ -2062,8 +2138,8 @@ var A = {
     var id = el.dataset.id, d = S.data;
     var b = id ? (d.bookings.filter(function (x) { return x.id === id; })[0] || d.mine.filter(function (x) { return x.id === id; })[0]) : null;
     S.bkError = '';
-    S.bk = b ? { id: b.id, officerId: b.byId, guest: b.guest, guests: b.guests, mobile: b.mobile || '', purpose: b.purpose, dateIn: b.dateIn, slotIn: b.slotIn, dateOut: b.dateOut, slotOut: b.slotOut, room: b.room, note: '' }
-      : { id: null, officerId: d.me.id, guest: '', guests: 1, mobile: '', purpose: '', dateIn: d.today, slotIn: 'AN', dateOut: '', slotOut: 'FN', room: null, note: '' };
+    S.bk = b ? { id: b.id, officerId: b.byId, guest: b.guest, unit: b.unit || '', guests: b.guests, mobile: b.mobile || '', purpose: b.purpose, dateIn: b.dateIn, slotIn: b.slotIn, dateOut: b.dateOut, slotOut: b.slotOut, room: b.room, note: '' }
+      : { id: null, officerId: d.me.id, guest: '', unit: '', guests: 1, mobile: '', purpose: '', dateIn: d.today, slotIn: 'AN', dateOut: '', slotOut: 'FN', room: null, note: '' };
     bkModal();
   },
   bkslot: function (el) { S.bk[el.dataset.k] = el.dataset.v; el.parentNode.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === el); }); bkRefreshRooms(); },
@@ -2133,6 +2209,7 @@ document.addEventListener('keydown', function (ev) {
 });
 document.addEventListener('input', function (ev) {
   var t = ev.target;
+  if (t.dataset.rq) { S.recQ = S.recQ || { name: '', unit: '' }; S.recQ[t.dataset.rq] = t.value; return; }
   if (t.dataset.plan) {
     var pid = t.dataset.plan, pb = S.data.bookings.filter(function (x) { return x.id === pid; })[0];
     if (!pb) return;
